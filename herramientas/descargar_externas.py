@@ -37,7 +37,7 @@ import pandas as pd
 
 BASE = Path(__file__).resolve().parent.parent
 SALIDA = BASE / "fuentes_externas"
-AGENTE = {"User-Agent": "observatorio-juventud-bolivia (github.com/GabrielArandiaB/juventudes)"}
+AGENTE = {"User-Agent": "observatorio-juventud-bolivia (github.com/observatoriojuventud/observatoriojuventud.github.io)"}
 
 
 def traer(url: str) -> bytes:

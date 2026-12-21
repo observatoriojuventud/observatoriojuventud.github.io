@@ -10,14 +10,14 @@
   <!-- /fuentes -->
   <!-- compartir -->
   <meta name="description" content="Fuentes, criterios de precisión, calendario de actualización y forma de citar el Observatorio Plurinacional de la Juventud.">
-  <link rel="canonical" href="https://gabrielarandiab.github.io/juventudes/acerca.html">
+  <link rel="canonical" href="https://observatoriojuventud.github.io/acerca.html">
   <meta property="og:site_name" content="Observatorio Plurinacional de la Juventud">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_BO">
   <meta property="og:title" content="Metodología · Observatorio Plurinacional de la Juventud">
   <meta property="og:description" content="Fuentes, criterios de precisión, calendario de actualización y forma de citar el Observatorio Plurinacional de la Juventud.">
-  <meta property="og:url" content="https://gabrielarandiab.github.io/juventudes/acerca.html">
-  <meta property="og:image" content="https://gabrielarandiab.github.io/juventudes/assets/compartir.png">
+  <meta property="og:url" content="https://observatoriojuventud.github.io/acerca.html">
+  <meta property="og:image" content="https://observatoriojuventud.github.io/assets/compartir.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -25,7 +25,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Metodología · Observatorio Plurinacional de la Juventud">
   <meta name="twitter:description" content="Fuentes, criterios de precisión, calendario de actualización y forma de citar el Observatorio Plurinacional de la Juventud.">
-  <meta name="twitter:image" content="https://gabrielarandiab.github.io/juventudes/assets/compartir.png">
+  <meta name="twitter:image" content="https://observatoriojuventud.github.io/assets/compartir.png">
   <!-- /compartir -->
   <title>Metodología · Observatorio Plurinacional de la Juventud</title>
   <link rel="stylesheet" href="style.css?v=20261218d">
@@ -136,7 +136,7 @@
     </script>
 
     <h2 id="cita">Versión y cita</h2>
-    <p>Versión de datos <strong data-version>2026.12.3</strong>, publicada el <span data-fecha>18 de diciembre de 2026</span>. Cada versión congela las cifras: si una cambia, cambia la versión y se explica en el <a href="https://github.com/GabrielArandiaB/juventudes/blob/main/CHANGELOG.md" id="enlace-cambios">registro de cambios</a>. Todos los datos se pueden descargar en <a href="descargas.html">Datos abiertos</a>, con licencia CC BY 4.0.</p>
+    <p>Versión de datos <strong data-version>2026.12.3</strong>, publicada el <span data-fecha>18 de diciembre de 2026</span>. Cada versión congela las cifras: si una cambia, cambia la versión y se explica en el <a href="https://github.com/observatoriojuventud/observatoriojuventud.github.io/blob/main/CHANGELOG.md" id="enlace-cambios">registro de cambios</a>. Todos los datos se pueden descargar en <a href="descargas.html">Datos abiertos</a>, con licencia CC BY 4.0.</p>
     <pre>Dirección Plurinacional de la Juventud y Foronda, M. (2026). Observatorio Plurinacional de la Juventud: indicadores de personas de 16 a 28 años (versión <span data-version>2026.12.3</span>). Datos del INE: Censo 2024, EDSA 2023, EH 2021–2025 y ECE 4T 2021–2025. Consultado el [fecha].</pre>
 
     <h2 id="calidad">Controles de calidad</h2>
@@ -154,7 +154,7 @@
       <li>Los resúmenes del sitio, el Índice de Progreso de la Juventud y las prioridades son coherentes con los indicadores.</li>
     </ul>
     </details>
-    <p>Además, las series de tiempo solo se publican si el código reproduce exactamente la cifra vigente del último año (ver <a href="https://github.com/GabrielArandiaB/juventudes/blob/main/docs/series.md">docs/series.md</a>). El programa de controles es <a href="https://github.com/GabrielArandiaB/juventudes/blob/main/validar.py">validar.py</a>.</p>
+    <p>Además, las series de tiempo solo se publican si el código reproduce exactamente la cifra vigente del último año (ver <a href="https://github.com/observatoriojuventud/observatoriojuventud.github.io/blob/main/docs/series.md">docs/series.md</a>). El programa de controles es <a href="https://github.com/observatoriojuventud/observatoriojuventud.github.io/blob/main/validar.py">validar.py</a>.</p>
     <script>
       fetch("datos/validacion.json").then(r => r.ok ? r.json() : null).then(v => {
         if (!v) return;
@@ -166,7 +166,7 @@
     <p>Detalles para quien necesita reproducir o auditar los cálculos.</p>
     <details class="mas-detalle">
       <summary>Series de organismos internacionales y de UDAPE</summary>
-    <p>Para ver tendencias largas, el Observatorio incorpora series que publican la OIT, la CEPAL, la UNESCO, ONUSIDA y el Banco Mundial, casi todas calculadas con las Encuestas de Hogares del INE. Solo existen para Bolivia en su conjunto, así que no aparecen en el mapa: se ven en el catálogo con un gráfico de líneas por sexo, área, nivel de ingreso o edad. Usan los rangos de edad de cada organismo (15 a 24 o 15 a 29 años) y, en el caso de la pobreza, las líneas de la CEPAL: por eso no coinciden con los indicadores del Observatorio calculados para 16 a 28 años con las líneas del INE. Sirven para ver la dirección del cambio en 20 o 25 años. Las series de UDAPE son registros del Ministerio de Educación por departamento. Cada mes, un proceso automático vuelve a descargar estas fuentes y avisa si publicaron cifras nuevas. El detalle de cada archivo está en <a href="https://github.com/GabrielArandiaB/juventudes/tree/main/fuentes_externas">fuentes_externas</a>.</p>
+    <p>Para ver tendencias largas, el Observatorio incorpora series que publican la OIT, la CEPAL, la UNESCO, ONUSIDA y el Banco Mundial, casi todas calculadas con las Encuestas de Hogares del INE. Solo existen para Bolivia en su conjunto, así que no aparecen en el mapa: se ven en el catálogo con un gráfico de líneas por sexo, área, nivel de ingreso o edad. Usan los rangos de edad de cada organismo (15 a 24 o 15 a 29 años) y, en el caso de la pobreza, las líneas de la CEPAL: por eso no coinciden con los indicadores del Observatorio calculados para 16 a 28 años con las líneas del INE. Sirven para ver la dirección del cambio en 20 o 25 años. Las series de UDAPE son registros del Ministerio de Educación por departamento. Cada mes, un proceso automático vuelve a descargar estas fuentes y avisa si publicaron cifras nuevas. El detalle de cada archivo está en <a href="https://github.com/observatoriojuventud/observatoriojuventud.github.io/tree/main/fuentes_externas">fuentes_externas</a>.</p>
     </details>
     <details class="mas-detalle">
       <summary>Registros de salud (SNIS)</summary>

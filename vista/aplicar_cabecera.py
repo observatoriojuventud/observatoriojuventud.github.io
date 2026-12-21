@@ -23,7 +23,7 @@ PESTANAS = [
 OTRAS = ["reporte.html"]
 # Dirección pública del sitio. Si el observatorio pasa a tener dominio propio,
 # basta con cambiarla aquí y volver a ejecutar el script.
-SITIO = "https://gabrielarandiab.github.io/juventudes/"
+SITIO = "https://observatoriojuventud.github.io/"
 NOMBRE = "Observatorio Plurinacional de la Juventud"
 # Descripción de cada página para la vista previa al compartir el enlace
 # (WhatsApp, Facebook, Telegram, correo). Si falta, se usa la de Inicio.
