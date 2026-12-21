@@ -21,6 +21,52 @@ PESTANAS = [
 ]
 # Páginas sin pestaña propia que también llevan la barra.
 OTRAS = ["reporte.html"]
+# Dirección pública del sitio. Si el observatorio pasa a tener dominio propio,
+# basta con cambiarla aquí y volver a ejecutar el script.
+SITIO = "https://gabrielarandiab.github.io/juventudes/"
+NOMBRE = "Observatorio Plurinacional de la Juventud"
+# Descripción de cada página para la vista previa al compartir el enlace
+# (WhatsApp, Facebook, Telegram, correo). Si falta, se usa la de Inicio.
+DESCRIPCIONES = {
+    "index.html": "Datos, mapa y evidencia sobre las juventudes de Bolivia, de 16 a 28 años, por municipio y departamento.",
+    "datos.html": "La juventud de Bolivia en cifras: mapa por municipio y departamento, e indicadores explicados en lenguaje simple.",
+    "panorama.html": "Cada departamento frente a Bolivia en los principales indicadores de juventud, para priorizar decisiones.",
+    "indice.html": "Índice de Progreso de la Juventud 2020 a 2024 por departamento y ocho prioridades de política pública para la juventud de Bolivia.",
+    "evidencia.html": "Estudios y evaluaciones sobre qué funciona en políticas de juventud, con su nivel de evidencia.",
+    "catalogo.html": "Todos los indicadores del observatorio, con gráficos, series de tiempo, tablas y fichas técnicas.",
+    "descargas.html": "Descarga los datos del observatorio: cada indicador en CSV, resúmenes por departamento y municipio, Excel y el paquete completo, con licencia abierta.",
+    "acerca.html": "Fuentes, criterios de precisión, calendario de actualización y forma de citar el Observatorio Plurinacional de la Juventud.",
+    "reporte.html": "Reporte de situación de la juventud de 16 a 28 años de cada municipio y departamento de Bolivia, listo para imprimir o guardar en PDF.",
+}
+
+def compartir(archivo: str, titulo: str) -> str:
+    """Etiquetas Open Graph y de X/Twitter: nombre, descripción e imagen al compartir."""
+    desc = DESCRIPCIONES.get(archivo, DESCRIPCIONES["index.html"])
+    url = SITIO + ("" if archivo == "index.html" else archivo)
+    imagen = SITIO + "assets/compartir.png"
+    e = lambda s: s.replace("&", "&amp;").replace('"', "&quot;")
+    return (
+        "<!-- compartir -->\n"
+        f'  <meta name="description" content="{e(desc)}">\n'
+        f'  <link rel="canonical" href="{url}">\n'
+        f'  <meta property="og:site_name" content="{NOMBRE}">\n'
+        '  <meta property="og:type" content="website">\n'
+        '  <meta property="og:locale" content="es_BO">\n'
+        f'  <meta property="og:title" content="{e(titulo)}">\n'
+        f'  <meta property="og:description" content="{e(desc)}">\n'
+        f'  <meta property="og:url" content="{url}">\n'
+        f'  <meta property="og:image" content="{imagen}">\n'
+        '  <meta property="og:image:type" content="image/png">\n'
+        '  <meta property="og:image:width" content="1200">\n'
+        '  <meta property="og:image:height" content="630">\n'
+        f'  <meta property="og:image:alt" content="{NOMBRE}, Dirección Plurinacional de la Juventud">\n'
+        '  <meta name="twitter:card" content="summary_large_image">\n'
+        f'  <meta name="twitter:title" content="{e(titulo)}">\n'
+        f'  <meta name="twitter:description" content="{e(desc)}">\n'
+        f'  <meta name="twitter:image" content="{imagen}">\n'
+        "  <!-- /compartir -->"
+    )
+
 # Versión para renovar la caché del navegador de los archivos comunes.
 VERSION = "20261218d"
 # Fuentes: se piden con <link> en el <head> (en paralelo) y no con @import
@@ -81,6 +127,14 @@ for archivo in [a for a, _ in PESTANAS] + OTRAS:
         texto = re.sub(r"<!-- fuentes -->.*?<!-- /fuentes -->", lambda _: FUENTES, texto, flags=re.S)
     else:
         texto = re.sub(r"(<meta name=\"viewport\"[^>]*>)", lambda m: m.group(1) + "\n  " + FUENTES, texto, count=1)
+    # Vista previa al compartir: reemplaza la descripción suelta por el bloque completo.
+    titulo = re.search(r"<title>(.*?)</title>", texto).group(1)
+    titulo_compartir = NOMBRE if archivo == "index.html" else titulo
+    texto = re.sub(r'\n\s*<meta name="description"[^>]*>', "", texto)
+    if "<!-- compartir -->" in texto:
+        texto = re.sub(r"<!-- compartir -->.*?<!-- /compartir -->", lambda _: compartir(archivo, titulo_compartir), texto, flags=re.S)
+    else:
+        texto = re.sub(r"(\s*)(<title>)", lambda m: m.group(1) + compartir(archivo, titulo_compartir) + m.group(1) + m.group(2), texto, count=1)
     # El tema se aplica en <head>, antes de pintar, en todas las páginas.
     texto = re.sub(r'\s*<script src="tema\.js[^"]*"></script>', "", texto)
     texto = texto.replace("</head>", f'  <script src="tema.js?v={VERSION}"></script>\n</head>', 1)
