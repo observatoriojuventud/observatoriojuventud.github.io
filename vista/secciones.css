@@ -59,7 +59,7 @@ body.seccion-pagina { margin: 0; font: 15px/1.55 Inter, system-ui, sans-serif; }
 .pindice { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; padding: 0; list-style: none; counter-reset: p; }
 .pindice a { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); text-decoration: none; background: var(--background); }
 .pindice a span { font: 800 20px Poppins, sans-serif; color: var(--texto-acento); min-width: 1.2em; }
-.prio { margin-top: 22px; padding: 18px; border: 1px solid var(--line); border-left: 4px solid var(--yel); border-radius: 10px; background: var(--background); scroll-margin-top: 90px; }
+.prio { margin-top: 22px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--background); scroll-margin-top: 90px; }
 .prio h3 { margin: 2px 0 6px; font-size: 21px; }
 .prio .bajada { color: var(--muted); margin: 0 0 12px; max-width: 760px; }
 .stats4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 10px 0 14px; }
@@ -69,7 +69,9 @@ body.seccion-pagina { margin: 0; font: 15px/1.55 Inter, system-ui, sans-serif; }
 .prio dl div { padding: 6px 0; border-top: 1px solid var(--line); }
 .prio dt { font-weight: 600; font-size: 13px; }
 .prio dd { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
-.prio h4 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.prio h4 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.mas-prio { margin: 4px 0 12px; border-top: 1px solid var(--line); }
+.mas-prio summary { padding: 10px 0; font-weight: 600; font-size: 14px; color: var(--ink); }
 .prio ul { margin: 0; padding-left: 18px; font-size: 13px; }
 .pie2 { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 .pie2 p { max-width: 900px; }

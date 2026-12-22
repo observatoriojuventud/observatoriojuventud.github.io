@@ -68,7 +68,7 @@ def compartir(archivo: str, titulo: str) -> str:
     )
 
 # Versión para renovar la caché del navegador de los archivos comunes.
-VERSION = "20261218d"
+VERSION = "20261222a"
 # Fuentes: se piden con <link> en el <head> (en paralelo) y no con @import
 # dentro del CSS, que obliga a descargarlas una después de otra.
 FUENTES = (
@@ -96,13 +96,15 @@ def cabecera(actual: str) -> str:
         f'<a href="{archivo}"{" aria-current=\"page\"" if archivo == actual else ""}>{nombre}</a>'
         for archivo, nombre in PESTANAS
     )
+    # En el celular la barra muestra dónde estás y un botón de menú con las ocho secciones.
+    aqui = dict(PESTANAS).get(actual, "Reporte")
     return (
         "<!-- cabecera -->\n"
         '<a class="saltar" href="#contenido">Saltar al contenido</a>\n'
         '<header class="obs-barra"><div class="obs-wrap">'
         '<a class="obs-marca" href="index.html"><img src="assets/logo-oscuro.svg" '
         'alt="Dirección Plurinacional de la Juventud"><span>Observatorio Plurinacional de la Juventud</span></a>'
-        f'<nav class="obs-tabs" aria-label="Secciones del observatorio">{enlaces}</nav>'
+        f'<button type="button" class="obs-menu" aria-expanded="false" aria-controls="obs-tabs"><span>{aqui}</span> Menú</button><nav class="obs-tabs" id="obs-tabs" aria-label="Secciones del observatorio">{enlaces}</nav>'
         f"{SELECTOR_TEMA}"
         '</div><div class="obs-tri"></div></header>\n'
         '<aside class="obs-actualizado" id="obs-actualizado" aria-label="Versión de los datos"></aside>'
@@ -145,7 +147,7 @@ for archivo in [a for a, _ in PESTANAS] + OTRAS:
     print("cabecera en", archivo)
 
 # Los módulos que importan la escala de color del mapa llevan la misma versión.
-for modulo in ["portada.js", "componentes/mapa3d.js"]:
+for modulo in ["portada.js", "inicio.js", "panorama.html", "componentes/mapa3d.js", "componentes/mapa2d.js"]:
     ruta = VISTA / modulo
-    texto = re.sub(r'escala_mapa\.js\?v=[0-9a-z]+', f"escala_mapa.js?v={VERSION}", ruta.read_text(encoding="utf-8"))
+    texto = re.sub(r'(escala_mapa|topo|mapa2d|tira)\.js\?v=[0-9a-z]+', lambda m: f"{m.group(1)}.js?v={VERSION}", ruta.read_text(encoding="utf-8"))
     ruta.write_text(texto, encoding="utf-8")

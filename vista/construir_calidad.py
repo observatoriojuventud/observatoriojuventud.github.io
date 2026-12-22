@@ -326,7 +326,12 @@ def construir_panorama(calidad: dict, nombres: dict) -> dict:
         for codigo, g in datos.groupby("_d"):
             dato = {"valor": valor(g)}
             if encuesta:
-                dato["nivel"] = encuesta["departamento"].get(str(codigo), {}).get("nivel")
+                celda = encuesta["departamento"].get(str(codigo), {})
+                dato["nivel"] = celda.get("nivel")
+                # Margen de error al 95%, en puntos: sirve para no llamar «peor» o «mejor»
+                # a una diferencia que puede deberse solo a la muestra.
+                if celda.get("cv") is not None and dato["valor"] is not None:
+                    dato["margen"] = round(1.96 * celda["cv"] * dato["valor"], 1)
             if serie:
                 dato["cambio"] = cambio(serie, str(codigo))
             departamentos[str(codigo)] = dato

@@ -28,23 +28,23 @@
   <meta name="twitter:image" content="https://observatoriojuventud.github.io/assets/compartir.png">
   <!-- /compartir -->
   <title>Datos y mapa · Observatorio Plurinacional de la Juventud</title>
-  <link rel="stylesheet" href="style.css?v=20261218d">
-  <link rel="stylesheet" href="portada.css?v=20261218d">
+  <link rel="stylesheet" href="style.css?v=20261222a">
+  <link rel="stylesheet" href="portada.css?v=20261222a">
   <script type="importmap">
     {"imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
       "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
     }}
   </script>
-  <script src="portada.js?v=20261218d" type="module"></script>
-  <link rel="stylesheet" href="tema.css?v=20261218d">
-  <script src="tema.js?v=20261218d"></script>
+  <script src="portada.js?v=20261222a" type="module"></script>
+  <link rel="stylesheet" href="tema.css?v=20261222a">
+  <script src="tema.js?v=20261222a"></script>
 </head>
 <body class="portada">
 <!-- cabecera -->
 <a class="saltar" href="#contenido">Saltar al contenido</a>
-<header class="obs-barra"><div class="obs-wrap"><a class="obs-marca" href="index.html"><img src="assets/logo-oscuro.svg" alt="Dirección Plurinacional de la Juventud"><span>Observatorio Plurinacional de la Juventud</span></a><nav class="obs-tabs" aria-label="Secciones del observatorio"><a href="index.html">Inicio</a><a href="datos.html" aria-current="page">Datos y mapa</a><a href="panorama.html">Por departamento</a><a href="indice.html">Índice y prioridades</a><a href="evidencia.html">Evidencia</a><a href="catalogo.html">Indicadores</a><a href="descargas.html">Datos abiertos</a><a href="acerca.html">Metodología</a></nav><div class="selector-tema obs-tema" role="group" aria-label="Apariencia de la página"><button type="button" data-tema="claro" aria-pressed="false" title="Modo claro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Claro</span></button><button type="button" data-tema="nocturno" aria-pressed="true" title="Modo oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Oscuro</span></button></div></div><div class="obs-tri"></div></header>
-<aside class="obs-actualizado" id="obs-actualizado" aria-label="Versión de los datos"></aside><script src="actualizacion.js?v=20261218d" defer></script>
+<header class="obs-barra"><div class="obs-wrap"><a class="obs-marca" href="index.html"><img src="assets/logo-oscuro.svg" alt="Dirección Plurinacional de la Juventud"><span>Observatorio Plurinacional de la Juventud</span></a><button type="button" class="obs-menu" aria-expanded="false" aria-controls="obs-tabs"><span>Datos y mapa</span> Menú</button><nav class="obs-tabs" id="obs-tabs" aria-label="Secciones del observatorio"><a href="index.html">Inicio</a><a href="datos.html" aria-current="page">Datos y mapa</a><a href="panorama.html">Por departamento</a><a href="indice.html">Índice y prioridades</a><a href="evidencia.html">Evidencia</a><a href="catalogo.html">Indicadores</a><a href="descargas.html">Datos abiertos</a><a href="acerca.html">Metodología</a></nav><div class="selector-tema obs-tema" role="group" aria-label="Apariencia de la página"><button type="button" data-tema="claro" aria-pressed="false" title="Modo claro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Claro</span></button><button type="button" data-tema="nocturno" aria-pressed="true" title="Modo oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Oscuro</span></button></div></div><div class="obs-tri"></div></header>
+<aside class="obs-actualizado" id="obs-actualizado" aria-label="Versión de los datos"></aside><script src="actualizacion.js?v=20261222a" defer></script>
 <!-- /cabecera -->
 <main id="contenido">
   <header class="hero corto">
@@ -55,20 +55,25 @@
 
   <section class="bloque" id="mapa">
     <div class="encabezado">
-      <p class="eyebrow">Mapa</p>
-      <h2>Cada municipio y departamento</h2>
-      <p class="bajada">Elige un indicador. Más alto es un valor mayor; en rojo, peor que el promedio de Bolivia, y en verde, mejor. Toca un territorio para ver su ficha.</p>
+      <h2 id="mapa-frase" aria-live="polite">Cada municipio y departamento</h2>
+      <p class="bajada" id="mapa-bajada">Rojo: peor que el promedio de Bolivia. Verde: mejor. Toca un territorio para ver su ficha.</p>
     </div>
     <div class="mapa-caja">
       <div class="lienzo" id="lienzo">
+        <div class="plano" id="plano"></div>
+        <div class="tresd" id="tresd" hidden></div>
         <div class="tip" id="tip" hidden></div>
         <div class="controles">
-          <button id="b-giro" aria-pressed="true">Girar</button>
-          <button id="b-arriba">Desde arriba</button>
-          <button id="b-menos" aria-label="Alejar">−</button>
-          <button id="b-mas" aria-label="Acercar">+</button>
+          <div class="doble" role="group" aria-label="Tipo de mapa">
+            <button type="button" id="v-plano" aria-pressed="true">Plano</button>
+            <button type="button" id="v-3d" aria-pressed="false">3D</button>
+          </div>
+          <button type="button" id="b-menos" aria-label="Alejar">−</button>
+          <button type="button" id="b-mas" aria-label="Acercar">+</button>
+          <button type="button" id="b-todo">Ver todo el país</button>
+          <button type="button" id="b-giro" aria-pressed="false" hidden>Girar</button>
         </div>
-        <p class="sin-3d" id="sin-3d" hidden>Este equipo no puede mostrar el mapa en 3D. Usa la lista y el buscador del panel.</p>
+        <p class="sin-3d" id="sin-3d" role="status" hidden></p>
       </div>
       <aside class="panel" id="panel">
         <div class="control" id="control">
@@ -85,6 +90,7 @@
           <div class="leyenda" id="leyenda"></div>
         </div>
         <p class="nota-nivel" id="nota-nivel"></p>
+        <p class="nota-nivel" id="nota-3d" hidden>En 3D, la altura repite el valor del indicador: más alto, valor mayor.</p>
         <p class="eyebrow" id="rank-t"></p>
         <ol class="rank" id="rank"></ol>
         <label class="eyebrow" for="busca">Busca tu municipio</label>

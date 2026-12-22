@@ -43,11 +43,31 @@
   }
   window.addEventListener("unhandledrejection", e => avisarFalla(e.reason));
   window.addEventListener("error", e => avisarFalla(e.error ?? e.message));
+  raiz.classList.add("js");
   if (guardado === "claro") raiz.dataset.tema = "claro";
 
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".obs-marca img").forEach(img => img.setAttribute("data-logo", ""));
     aplicar(actual());
+
+    // Al imprimir o guardar en PDF, los apartados plegados se abren para que no falte nada.
+    let plegados = [];
+    window.addEventListener("beforeprint", () => {
+      plegados = [...document.querySelectorAll("main details:not([open])")];
+      plegados.forEach(d => { d.open = true; });
+    });
+    window.addEventListener("afterprint", () => plegados.forEach(d => { d.open = false; }));
+
+    // Menú del celular: se abre y se cierra con el botón, con Escape o al tocar fuera.
+    const menu = document.querySelector(".obs-menu"), pestanas = document.querySelector(".obs-tabs");
+    if (menu && pestanas) {
+      const abrir = si => { pestanas.classList.toggle("abierto", si); menu.setAttribute("aria-expanded", String(si)); };
+      menu.addEventListener("click", () => abrir(!pestanas.classList.contains("abierto")));
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && pestanas.classList.contains("abierto")) { abrir(false); menu.focus(); }
+      });
+      document.addEventListener("click", e => { if (!e.target.closest(".obs-barra")) abrir(false); });
+    }
     document.querySelectorAll(".selector-tema button").forEach(boton => {
       boton.addEventListener("click", () => {
         try { localStorage.setItem(CLAVE, boton.dataset.tema); } catch (e) {}

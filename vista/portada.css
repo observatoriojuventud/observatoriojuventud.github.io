@@ -45,9 +45,8 @@ body.portada {
 }
 .hero h1 {
   margin: 10px 0 8px;
-  font-size: clamp(28px, 5vw, 44px);
-  line-height: 1.1;
-  font-weight: 500;
+  font: 700 clamp(26px, 4vw, 38px)/1.1 Poppins, "Century Gothic", sans-serif;
+  letter-spacing: -0.02em;
   text-align: left;
 }
 .bajada { margin: 0; max-width: 700px; color: var(--muted); font-size: 16px; }
@@ -69,8 +68,8 @@ body.portada {
 .clave .txt { margin-top: 8px; font-size: 14px; }
 .clave .ten { margin-top: 8px; color: var(--muted); font-size: 12px; }
 
-.bloque { padding: 40px 0; }
-.encabezado h2 { margin: 8px 0 6px; font-size: clamp(22px, 3.4vw, 30px); font-weight: 500; }
+.bloque { padding: 40px 0; scroll-margin-top: 48px; }
+.encabezado h2 { margin: 8px 0 6px; font-size: clamp(22px, 3vw, 28px); font-weight: 600; line-height: 1.2; max-width: 34ch; text-wrap: balance; }
 
 /* Mapa */
 .mapa-caja {
@@ -81,14 +80,17 @@ body.portada {
 }
 .lienzo {
   position: relative;
-  height: min(70vh, 600px);
+  height: min(76vh, 700px);
   min-height: 380px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: radial-gradient(ellipse at 50% 40%, var(--background), color-mix(in srgb, var(--background) 92%, var(--ink)));
+  background: var(--background);
   overflow: hidden;
-  touch-action: none;
 }
+.lienzo .plano, .lienzo .tresd { position: absolute; inset: 0; }
+.lienzo .plano { padding: 14px 14px 56px; }
+.lienzo .plano .mapa2d { overflow: visible; }
+.lienzo .tresd { touch-action: none; }
 .lienzo canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .controles { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
 .controles button, .chip {
@@ -117,7 +119,9 @@ body.portada {
   font-size: 12px;
   white-space: nowrap;
 }
-.sin-3d { position: absolute; inset: auto 16px 50% 16px; text-align: center; color: var(--muted); }
+.sin-3d { position: absolute; z-index: 2; inset: 14px 14px auto; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--background); text-align: center; color: var(--ink); font-size: 13px; }
+.controles .doble { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--background); }
+.controles .doble button { border: 0; border-radius: 0; }
 
 .panel {
   display: flex;
@@ -173,9 +177,9 @@ body.portada {
   border-radius: 12px;
   background: var(--background);
 }
-.ficha h3 { margin: 0; font-size: 20px; font-weight: 500; }
+.ficha h3 { margin: 0; font-size: 22px; font-weight: 600; }
 .ficha .sub { margin: 2px 0 12px; color: var(--muted); font-size: 13px; }
-.ficha .grande { font-size: 40px; font-weight: 500; line-height: 1; }
+.ficha .grande { font: 700 40px/1 Poppins, sans-serif; letter-spacing: -.02em; }
 .ficha .frase { margin: 6px 0 0; font-size: 15px; }
 .ficha .compara { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
 .ficha .otros { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 16px; }
@@ -199,18 +203,21 @@ body.portada {
   background: var(--background);
 }
 .tarjeta .fila { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.tarjeta .num { font-size: 32px; font-weight: 500; line-height: 1; }
+.tarjeta .num { font: 700 32px/1 Poppins, sans-serif; letter-spacing: -0.02em; }
 .tarjeta .nombre { color: var(--muted); font-size: 12px; text-align: right; }
 .tarjeta .frase { margin: 0; font-size: 15px; }
 .tarjeta ul { margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
 .tarjeta li { padding: 3px 0; border-top: 1px solid var(--line); }
 .tarjeta li b { color: var(--ink); font-weight: 500; }
-.tarjeta .acciones { display: flex; gap: 12px; margin-top: auto; padding-top: 6px; font-size: 12px; }
+.tendencia { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 11px; line-height: 1.25; color: var(--muted); }
+.tendencia svg { width: 100%; height: 30px; }
+.tendencia span { text-align: center; }
+.tendencia b { display: block; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tarjeta .acciones { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 6px; font-size: 12px; }
 .tarjeta .acciones a, .tarjeta .acciones button {
   padding: 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; text-decoration: none;
 }
-.tarjeta .fuente { color: var(--muted); font-size: 11px; }
-.sparkline { display: block; width: 100%; height: 34px; }
+.tarjeta .fuente { margin-left: auto; text-align: right; color: var(--muted); font-size: 11px; }
 
 .mas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; padding-top: 0; }
 .atajo {
@@ -235,9 +242,10 @@ body.portada {
   /* En el celular el título se oculta a la vista pero sigue para lectores de pantalla. */
   body.portada .hero.corto { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   #mapa { padding-top: 14px; }
-  #mapa .encabezado .bajada { display: none; }
-  #mapa .encabezado h2 { margin: 2px 0 0; font-size: 20px; }
-  .lienzo { height: calc(100svh - 150px); min-height: 460px; max-height: 760px; margin: 0 -16px; border-radius: 0; border-left: 0; border-right: 0; }
+  #mapa .encabezado .bajada { font-size: 14px; }
+  #mapa .encabezado h2 { margin: 2px 0 0; font-size: 20px; min-height: 2.4em; }
+  .lienzo { height: calc(100svh - 210px); min-height: 520px; max-height: 760px; margin: 0 -16px; border-radius: 0; border-left: 0; border-right: 0; }
+  .lienzo .plano { padding: 196px 8px 56px; }
   .control.flotante {
     position: absolute; z-index: 3; top: 8px; left: 8px; right: 8px; gap: 6px;
     padding: 10px; border: 1px solid var(--line); border-radius: 12px;

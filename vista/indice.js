@@ -62,11 +62,22 @@ function cambio(x) {
   if (rel ? Math.abs(d) / Math.abs(x.base || 1) < 0.05 : Math.abs(d) < 1.5) return ["eq", "Similar"];
   return (d > 0) === (x.pol > 0) ? ["up", "Mejoró"] : ["dn", "Empeoró"];
 }
+// Los 12 primeros y un botón para ver el resto: la lista completa ocupa varias pantallas.
+const PRIMEROS = 12;
+const verTend = todos => {
+  $("#ipj-tend").querySelectorAll("tbody tr").forEach((tr, i) => { tr.hidden = !todos && i >= PRIMEROS; });
+  const b = $("#ipj-tend-mas");
+  b.hidden = I.indicadores.length <= PRIMEROS;
+  b.dataset.todos = todos ? "si" : "";
+  b.textContent = todos ? "Mostrar solo los primeros" : `Ver los ${I.indicadores.length} indicadores`;
+};
 $("#ipj-tend").innerHTML = `<thead><tr><th>Indicador</th><th class="n">Año base</th><th class="n">Valor base</th><th class="n">2024</th><th>Cambio</th></tr></thead><tbody>` +
   I.indicadores.map(x => {
     const c = cambio(x), d = x.u === "%" || x.u === "puntos" ? 1 : 2;
     return `<tr><td>${esc(x.n)}<small>${esc(x.u === "%" ? x.fuente : `${x.u} · ${x.fuente}`)}</small></td><td class="n">${x.anio_base}</td><td class="n">${num(x.base, d)}${unidad(x)}</td><td class="n">${num(x.nac, d)}${unidad(x)}</td><td><span class="tag ${c[0]}">${c[1]}</span></td></tr>`;
   }).join("") + "</tbody>";
+$("#ipj-tend-mas").addEventListener("click", e => verTend(!e.currentTarget.dataset.todos));
+verTend(false);
 
 // Prioridades
 $("#pindice").innerHTML = PR.map((p, i) => `<li><a href="#p${i + 1}"><span>${i + 1}</span>${esc(p.t)}</a></li>`).join("");
@@ -90,6 +101,7 @@ $("#prios").innerHTML = PR.map((p, i) => {
     <h3>${esc(p.t)}</h3>
     <p class="bajada">${esc(p.b)}</p>
     <div class="stats4">${p.s.map(s => `<div><b class="num">${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("")}</div>
+    <details class="mas-prio"><summary>Qué dice la norma, a quién le toca y cómo cambió</summary>
     <div class="dos">
       <div>
         <h4>Qué dice la norma</h4>
@@ -101,6 +113,7 @@ $("#prios").innerHTML = PR.map((p, i) => {
         ${tend.length ? `<h4>${p.participacion ? "Cómo cambió" : "Cómo cambió (Índice de Progreso de la Juventud)"}</h4><ul>${tend.join("")}</ul>` : ""}
       </div>
     </div>
+    </details>
     ${enlaces ? `<p class="nota">Ver los indicadores: ${enlaces}</p>` : ""}
     <p class="nota">Fuente: ${p.f.startsWith("padrón") ? esc(p.f) : "Observatorio Plurinacional de la Juventud, con datos del INE: " + esc(p.f)}.</p>
   </article>`;

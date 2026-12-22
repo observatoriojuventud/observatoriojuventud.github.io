@@ -77,20 +77,22 @@ h1, h2, h3 { font-family: Poppins, "Century Gothic", sans-serif; letter-spacing:
 }
 .obs-tabs a:hover { color: var(--ink); background: var(--panel); }
 .obs-tabs a[aria-current="page"] { color: #111; background: var(--yel); }
+.obs-menu { display: none; }
+.obs-menu:active { background: var(--hover); }
 .obs-tri { height: 4px; background: linear-gradient(90deg, var(--red) 0 33.3%, var(--yel) 33.3% 66.6%, var(--grn) 66.6%); }
 
 @media (max-width: 900px) {
-  /* Una sola fila: logo pequeño y pestañas que se deslizan, con un
-     desvanecido a la derecha que avisa que hay más. */
   .obs-barra .obs-wrap { gap: 10px; padding: 6px 0 6px 12px; }
   .obs-marca img { height: 28px; }
   .obs-marca span { display: none; }
-  .obs-tabs {
-    flex: 1; min-width: 0; margin-left: 0; padding-right: 28px;
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
-    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  /* El menú se abre debajo de la barra, con las ocho secciones a la vista. */
+  .js .obs-tabs { display: none; }
+  .js .obs-tabs.abierto {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    position: absolute; top: 100%; left: 0; right: 0; margin: 0; padding: 10px 12px 14px;
+    background: var(--bg); border-bottom: 1px solid var(--line); box-shadow: 0 14px 24px rgba(0, 0, 0, .2);
   }
-  .obs-tabs a { padding: 8px 9px; font-size: 14px; }
+  .obs-tabs a { padding: 12px; font-size: 15px; }
   .obs-actualizado { font-size: 11px; text-align: left; padding-top: 4px; }
 }
 
@@ -105,7 +107,6 @@ td.cv-alto, .insignia-revisar { color: var(--texto-mal); }
 .aviso-revisar_calculo { background: rgba(215, 38, 30, 0.12); }
 .controles button[aria-pressed="true"], .chip[aria-pressed="true"] { color: var(--sobre-acento); background: var(--yel); border-color: var(--yel); }
 select, input { color-scheme: dark; }
-.lienzo { background: radial-gradient(ellipse at 50% 40%, #1f262c, #0c0f12); }
 .tip { background: var(--ink); color: #111; }
 
 /* Catálogo: la barra común arriba y la aplicación debajo */
@@ -138,7 +139,6 @@ body.catalogo .site-header h1 { color: var(--ink); }
 }
 :root[data-tema="claro"] select,
 :root[data-tema="claro"] input { color-scheme: light; }
-:root[data-tema="claro"] .lienzo { background: radial-gradient(ellipse at 50% 40%, #ffffff, #eceee9); }
 :root[data-tema="claro"] .tip { background: #15191c; color: #fff; }
 
 /* Botones de modo claro y nocturno */
@@ -179,13 +179,22 @@ body.catalogo .site-header h1 { color: var(--ink); }
   .obs-tema { margin: 0 10px 0 0; }
   .obs-tema button { padding: 6px 7px; }
 }
-@media print { .obs-tema { display: none; } }
+@media (max-width: 900px) {
+  .js .obs-menu {
+    display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 40px; margin-left: auto; padding: 6px 12px; white-space: nowrap;
+    border: 1px solid var(--line); border-radius: var(--radio-control); background: var(--background); color: var(--ink);
+    font: 600 14px Inter, sans-serif; cursor: pointer;
+  }
+  .obs-menu span { flex: 0 1 auto; min-width: 0; padding-right: 8px; border-right: 1px solid var(--line); overflow: hidden; color: var(--muted); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+  .obs-menu::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .obs-menu[aria-expanded="true"]::after { margin-top: 3px; transform: rotate(-135deg); }
+}
+@media print { .obs-tema, .obs-menu { display: none; } }
 
 /* Modo claro en la página de inicio (inicio.css) */
 :root[data-tema="claro"] .stage .t1,
 :root[data-tema="claro"] .stage .t2 { filter: brightness(0) saturate(0) opacity(.88); }
 :root[data-tema="claro"] .hero::before { opacity: .55; }
-:root[data-tema="claro"] .post.big { background: linear-gradient(160deg, #e3efe6, var(--panel) 60%); }
 :root[data-tema="claro"] .cambios-filtros .filtro[aria-pressed="true"] span { color: #ddd; }
 :root[data-tema="claro"] .obs-tabs a[aria-current="page"],
 :root[data-tema="claro"] .btn.yel { color: #111; }
@@ -261,3 +270,37 @@ td, .num, .tarjeta .num, .stat b, .clave b, .car b, .val b, .grande, .stats4 b {
 
 /* Títulos de página iguales en todas las secciones */
 .pagina > header h1, .cab h1 { margin: 4px 0 8px; font: 700 clamp(26px, 4vw, 38px)/1.1 Poppins, "Century Gothic", sans-serif; letter-spacing: -0.02em; text-align: left; }
+
+/* Mapa plano (componentes/mapa2d.js) */
+.mapa2d { display: block; width: 100%; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.mapa2d.acercado { touch-action: none; cursor: grab; }
+.mapa2d .terr path { stroke: var(--background); stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill 180ms ease-out; }
+.mapa2d.por-municipio .terr path { stroke-width: .5; }
+.mapa2d .terr path:hover { filter: brightness(1.12); }
+.mapa2d .limites { fill: none; stroke: none; pointer-events: none; vector-effect: non-scaling-stroke; }
+.mapa2d.por-municipio .limites { stroke: var(--background); stroke-width: 1.6; }
+.mapa2d .elegido { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; pointer-events: none; vector-effect: non-scaling-stroke; }
+.mapa2d .rotulos { pointer-events: none; }
+.mapa2d .rotulos text { font: 500 calc(12 * var(--px, 1px)) Inter, sans-serif; text-anchor: middle; fill: var(--ink); paint-order: stroke; stroke: var(--background); stroke-width: calc(3 * var(--px, 1px)); stroke-linejoin: round; }
+.mapa2d .rotulos .v { font-weight: 700; font-size: calc(14 * var(--px, 1px)); font-variant-numeric: tabular-nums; }
+
+/* Tira de puntos (componentes/tira.js) */
+.tira-caja { position: relative; height: 28px; }
+.tira { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tira line { vector-effect: non-scaling-stroke; }
+.tira .eje { stroke: var(--line); stroke-width: 1; }
+.tira .ref { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.tira .tramo { stroke-width: 3; }
+.tira .margen { stroke-width: 11; opacity: .2; }
+.tira-puntos { position: absolute; inset: 0; }
+.tira-puntos i { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 55%, var(--background)); box-shadow: 0 0 0 1.5px var(--background); }
+.tira-puntos i::after { content: ""; position: absolute; inset: -8px -4px; }
+.tira-puntos i.fuerte { width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; }
+.tira-globo { position: absolute; z-index: 5; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--background); color: var(--ink); font-size: 12px; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.18); pointer-events: none; }
+.tira-pie { display: flex; justify-content: space-between; gap: 10px; margin: 0; font-size: 13px; color: var(--muted); }
+.tira-pie i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; }
+.tira-pie b { color: var(--ink); font-weight: 500; }
+#tarjetas { position: relative; }
+.mapa2d.elige .terr path { fill: color-mix(in srgb, var(--muted) 34%, var(--background)); }
+.mapa2d.elige .terr path:hover { fill: color-mix(in srgb, var(--muted) 60%, var(--background)); }
+.mapa2d.elige .elegido { stroke-width: 1.5; }

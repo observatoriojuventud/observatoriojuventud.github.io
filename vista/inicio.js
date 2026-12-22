@@ -1,35 +1,110 @@
+import { colorEscala } from "./componentes/escala_mapa.js?v=20261222a";
+import { crearMapa2D } from "./componentes/mapa2d.js?v=20261222a";
+
+// Los cuatro datos de la portada. El primero es el que abre el mapa.
 const CLAVES = [
-  ["i078_pobreza_ingreso", "#d7261e"],
-  ["i038_no_estudian_ni_trabajan", "#f5c400"],
-  ["i062_acuerdo_laboral_verbal", "#d7261e"],
-  ["i016_secundaria_concluida_jovenes", "#1f9a3a"],
+  "i038_no_estudian_ni_trabajan",
+  "i078_pobreza_ingreso",
+  "i062_acuerdo_laboral_verbal",
+  "i016_secundaria_concluida_jovenes",
 ];
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const fmt = v => v.toLocaleString("es-BO", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const $ = s => document.querySelector(s);
 
-const [resumen, evidencia] = await Promise.all([
+const [resumen, evidencia, topoMun, topoDep] = await Promise.all([
   fetch("datos/resumen.json").then(r => r.json()),
   fetch("datos/evidencia.json").then(r => r.json()).catch(() => null),
+  fetch("datos/municipios_mini.topo.json").then(r => r.json()),
+  fetch("datos/departamentos.json").then(r => r.json()),
 ]);
 const porSlug = new Map(resumen.indicadores.map(i => [i.slug, i]));
 const publicados = (evidencia?.evidencia ?? []).filter(e => e.estado === "publicado");
+const DEP = resumen.departamentos, MUN = resumen.municipios;
+if (publicados.length) $("#n-estudios").textContent = `Los ${publicados.length}`;
 
-document.getElementById("stats").innerHTML = [
-  ["2,6 M", "jóvenes de 16 a 28 años"],
-  ["179", "indicadores"],
-  [String(publicados.length), "estudios revisados"],
-].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+// ---------- Portada: cuatro datos que cambian el mapa ----------
+const tip = $("#tip-inicio");
+let actual = porSlug.get(CLAVES[0]);
+const nivelDe = ind => (ind.mun ? "municipio" : "departamento");
+const valoresDe = ind => ind.mun ?? Object.fromEntries(Object.entries(ind.dep).map(([c, d]) => [c, d.ok ? d.v : null]));
+const nombreDe = (codigo, nivel) => (nivel === "departamento" ? DEP[codigo] : `${MUN[codigo]?.[0]} (${DEP[MUN[codigo]?.[1]]})`);
+const mapa = crearMapa2D($("#mapa-inicio"), {
+  topoMunicipios: topoMun, topoDepartamentos: topoDep, nombres: DEP, conZoom: false,
+  alSeleccionar: codigo => { location.href = `datos.html?ind=${actual.slug.split("_")[0]}&nivel=${nivelDe(actual)}&t=${codigo}#mapa`; },
+  alPasar: (codigo, e) => {
+    if (!codigo) { tip.hidden = true; return; }
+    const v = valoresDe(actual)[codigo], r = $("#mapa-inicio").getBoundingClientRect();
+    tip.textContent = `${nombreDe(codigo, nivelDe(actual))}: ${v == null ? "sin dato suficiente" : `${fmt(v)}%`}`;
+    tip.hidden = false;
+    tip.style.left = `${Math.max(0, Math.min(e.clientX - r.left + 12, r.width - tip.offsetWidth))}px`;
+    tip.style.top = `${e.clientY - r.top + 14}px`;
+  },
+});
 
-document.getElementById("claves").innerHTML = CLAVES.map(([slug, color]) => {
-  const ind = porSlug.get(slug);
-  if (!ind) return "";
-  let pie = ind.fuente;
-  if (ind.cambio?.significativo) {
-    pie = `${ind.cambio.diferencia > 0 ? "Subió" : "Bajó"} ${fmt(Math.abs(ind.cambio.diferencia))} puntos desde ${ind.cambio.desde} · ${ind.fuente}`;
-  }
-  return `<a class="clave" style="--c:${color};text-decoration:none;color:inherit" href="datos.html#breve">
-    <b>${fmt(ind.bolivia)}%</b><p>${esc(ind.frase.replace("{n}", Math.round(ind.bolivia)))}</p><small>${esc(pie)}</small></a>`;
-}).join("");
+function tendencia(ind) {
+  const c = ind.cambio;
+  if (!c) return "";
+  return c.significativo ? `${c.diferencia > 0 ? "Subió" : "Bajó"} ${fmt(Math.abs(c.diferencia))} puntos desde ${c.desde}` : `Sin cambio claro desde ${c.desde}`;
+}
+function verDato(ind) {
+  actual = ind;
+  const nivel = nivelDe(ind), valores = valoresDe(ind);
+  const { minimo, maximo } = mapa.pintar({ valores, referencia: ind.bolivia, polaridad: ind.polaridad, nivel, texto: v => `${fmt(v)}%` });
+  $("#hallazgo").textContent = ind.frase.replace("{n}", Math.round(ind.bolivia));
+  $("#hallazgo-pie").textContent = [tendencia(ind), ind.fuente].filter(Boolean).join(" · ");
+  mapa.describir(`Mapa de Bolivia por ${nivel}: ${ind.nombre}. Bolivia: ${fmt(ind.bolivia)}%. Entre ${fmt(minimo)}% y ${fmt(maximo)}%.`);
+  // Barra de color: del valor más bajo al más alto, con Bolivia marcada en su lugar.
+  const x = Math.max(28, Math.min(72, (ind.bolivia - minimo) / (maximo - minimo) * 100));
+  const paso = f => colorEscala(minimo + (maximo - minimo) * f, ind.bolivia, ind.polaridad, minimo, maximo);
+  $("#escala").innerHTML = `<div class="escala-barra" style="background:linear-gradient(90deg,${[0, .25, .5, .75, 1].map(paso).join(",")})"><i style="left:${(ind.bolivia - minimo) / (maximo - minimo) * 100}%"></i></div>
+    <div class="escala-txt"><span>${fmt(minimo)}%<small>${ind.polaridad > 0 ? "peor" : "mejor"}</small></span><span style="left:${x}%">Bolivia ${fmt(ind.bolivia)}%</span><span>${fmt(maximo)}%<small>${ind.polaridad > 0 ? "mejor" : "peor"}</small></span></div>`;
+  $("#abrir-mapa").href = `datos.html?ind=${ind.slug.split("_")[0]}&nivel=${nivel}#mapa`;
+  document.querySelectorAll("#claves button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.slug === ind.slug)));
+}
+$("#claves").innerHTML = CLAVES.map(s => porSlug.get(s)).filter(Boolean).map(ind => `
+  <button type="button" data-slug="${ind.slug}" aria-pressed="false"><b>${fmt(ind.bolivia)}%</b><span>${esc(ind.nombre)}<small>${esc(tendencia(ind) || ind.fuente)}</small></span></button>`).join("");
+document.querySelectorAll("#claves button").forEach(b => b.addEventListener("click", () => {
+  verDato(porSlug.get(b.dataset.slug));
+  // En el celular el mapa queda debajo de la lista: se baja hasta él para que se vea el cambio.
+  if (window.innerWidth <= 900) $("#hallazgo").scrollIntoView({ block: "start", behavior: "smooth" });
+}));
+verDato(actual);
+new MutationObserver(() => verDato(actual)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema"] });
+
+// ---------- Buscador de municipio o departamento ----------
+const plano = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const LUGARES = [
+  ...Object.entries(DEP).map(([c, n]) => ({ nombre: n, texto: `${n} (departamento)`, url: `panorama.html?depto=${c}` })),
+  ...Object.entries(MUN).map(([c, m]) => ({ nombre: m[0], texto: `${m[0]} (municipio de ${DEP[m[1]]})`, url: `datos.html?ind=i038&nivel=municipio&t=${c}#mapa` }))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
+];
+$("#lugares").append(...LUGARES.map(l => new Option(l.texto)));
+$("#buscador").addEventListener("submit", e => {
+  e.preventDefault();
+  const q = plano($("#lugar").value), error = $("#buscador-error");
+  error.textContent = "";
+  if (!q) { error.textContent = "Escribe el nombre de un municipio o departamento."; $("#lugar").focus(); return; }
+  const exacto = LUGARES.find(l => plano(l.texto) === q);
+  const iguales = LUGARES.filter(l => plano(l.nombre) === q), parecidos = LUGARES.filter(l => plano(l.nombre).includes(q));
+  const unico = exacto ?? (iguales.length === 1 ? iguales[0] : iguales.length ? null : parecidos.length === 1 ? parecidos[0] : null);
+  if (unico) { location.href = unico.url; return; }
+  const opciones = iguales.length ? iguales : parecidos;
+  error.innerHTML = opciones.length
+    ? `Hay varios lugares con ese nombre: ${opciones.slice(0, 5).map(l => `<a href="${l.url}">${esc(l.texto)}</a>`).join(", ")}${opciones.length > 5 ? " y otros. Escribe el nombre completo." : "."}`
+    : "No encontramos ese lugar. Revisa cómo está escrito o elige uno de la lista.";
+});
+// Al elegir de la lista desplegable se va directo.
+$("#lugar").addEventListener("change", e => {
+  const l = LUGARES.find(x => x.texto === e.target.value);
+  if (l) location.href = l.url;
+});
+
+// ---------- Logo animado del cierre: se arma una sola vez, al llegar ----------
+const logo = $("#logo-animado");
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { logo.classList.add("anim"); o.disconnect(); } }, { threshold: 0.5 }).observe(logo);
+}
 
 const institucion = e => e.institucion;
 document.getElementById("ultimos").innerHTML = [...publicados]

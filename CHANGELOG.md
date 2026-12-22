@@ -25,6 +25,16 @@ Ninguna cifra de los 160 indicadores anteriores cambia. Se agregan 19 indicadore
 - Las fichas aceptan `nivel: "nacional"`, `fuente_corta`, `unidad_corta`, `credito` y `proyeccion_desde`. Los controles de calidad aceptan años de 1950 a 2100 en las series nacionales y comprueban que cada año tenga la fila de Bolivia.
 
 
+### Sitio: los datos primero (sin cambios en las cifras)
+
+- **Portada:** abre con un buscador de municipio o departamento y cuatro cifras que cambian el mapa. El logo animado pasa al cierre de la página y se arma una sola vez.
+- **Mapa plano por defecto** (`componentes/mapa2d.js`), con los nombres y valores de cada departamento a la vista. El mapa 3D sigue disponible y su librería se descarga solo cuando alguien lo abre.
+- **Por departamento** es ahora un gráfico: cada fila pone a los nueve departamentos según su distancia al promedio de Bolivia. La tabla completa queda como opción.
+- **Margen de error:** en «Por departamento», una diferencia solo se llama «peor» o «mejor» si pasa de un punto y, en encuestas, del margen de error al 95%. `panorama.json` incluye el campo `margen`, estimado con el coeficiente de variación de cada departamento.
+- **Enlaces que recuerdan lo elegido:** `datos.html?ind=i078&nivel=departamento&t=4` y `panorama.html?depto=4&tema=…&vista=tabla`.
+- **Celular:** menú con las ocho secciones; Evidencia, Datos abiertos e Índice muestran lo principal y el resto se abre con un botón. Al imprimir, los apartados plegados se abren solos.
+- **Color con significado:** se quitaron las franjas de color, los degradados y los halos decorativos.
+
 ### Sitio: accesibilidad, diseño y textos (sin cambios en las cifras)
 
 Revisión con las reglas de Impeccable (auditoría, unificar, simplificar y aclarar) y de la skill de visualización de datos.

@@ -1,4 +1,6 @@
-import { colorEscala } from "./componentes/escala_mapa.js?v=20261218d";
+import { colorEscala } from "./componentes/escala_mapa.js?v=20261222a";
+import { crearMapa2D } from "./componentes/mapa2d.js?v=20261222a";
+import { tira, globoTiras } from "./componentes/tira.js?v=20261222a";
 const DESTACADOS = [
   "i078_pobreza_ingreso",
   "i038_no_estudian_ni_trabajan",
@@ -80,7 +82,23 @@ temasOrden.forEach(tema => {
   if (grupo.children.length) sel.append(grupo);
 });
 
-const estado = { slug: "i038_no_estudian_ni_trabajan", nivel: "municipio", seleccion: null };
+const estado = { slug: "i038_no_estudian_ni_trabajan", nivel: "municipio", seleccion: null, vista: "plano" };
+// El enlace recuerda lo elegido: datos.html?ind=…&nivel=departamento&t=4&vista=3d
+const pedido = new URLSearchParams(location.search);
+{
+  const ind = [...porSlug.values()].find(i => !i.nacional && (i.slug === pedido.get("ind") || i.slug.split("_")[0] === pedido.get("ind")));
+  if (ind) { estado.slug = ind.slug; estado.nivel = ind.mun ? "municipio" : "departamento"; }
+  if (["municipio", "departamento"].includes(pedido.get("nivel"))) estado.nivel = pedido.get("nivel");
+  const t = pedido.get("t");
+  if (t && (estado.nivel === "municipio" ? MUN[t] : DEP[t])) estado.seleccion = t;
+  if (pedido.get("vista") === "3d") estado.vista = "3d";
+}
+function guardarEnlace() {
+  const q = new URLSearchParams({ ind: estado.slug.split("_")[0], nivel: estado.nivel });
+  if (estado.seleccion) q.set("t", estado.seleccion);
+  if (estado.vista === "3d") q.set("vista", "3d");
+  history.replaceState(null, "", `?${q}${location.hash}`);
+}
 let mapa = null;
 const tip = $("#tip");
 
@@ -200,6 +218,16 @@ function pintarLeyenda(ind, valores, minimo, maximo, corto) {
   });
 }
 
+// El título del mapa habla de Bolivia o, si hay un lugar elegido, de ese lugar.
+const BAJADA = $("#mapa-bajada").textContent;
+function pintarFrase(ind) {
+  const codigo = estado.seleccion, v = codigo ? valoresActuales(ind, estado.nivel)[codigo] : null;
+  const f = v == null ? frase(ind, ind.bolivia) : frase(ind, v);
+  const nombre = v == null ? "" : (estado.nivel === "municipio" ? MUN[codigo]?.[0] : DEP[codigo]);
+  $("#mapa-frase").textContent = v == null ? f : `En ${nombre}, ${f.charAt(0).toLowerCase()}${f.slice(1)}`;
+  $("#mapa-bajada").textContent = v == null ? BAJADA : `${pct(v, ind)} frente a ${pct(ind.bolivia, ind)} en Bolivia. Más abajo está la ficha completa de ${nombre}.`;
+}
+
 function actualizarMapa() {
   const ind = porSlug.get(estado.slug);
   if (!ind.mun && estado.nivel === "municipio") estado.nivel = "departamento";
@@ -213,12 +241,16 @@ function actualizarMapa() {
     + (ind.u && ind.u !== "%" ? " Valores por cada 10.000 adolescentes de 15 a 19 años." : "");
   const valores = valoresActuales(ind, estado.nivel);
   const corto = v => ind.u && ind.u !== "%" ? fmt(v) : pct(v, ind);
-  const rango = mapa?.pintar({ valores, referencia: ind.bolivia, polaridad: ind.polaridad, nivel: estado.nivel });
+  const rango = mapa?.pintar({ valores, referencia: ind.bolivia, polaridad: ind.polaridad, nivel: estado.nivel, texto: corto });
+  if (estado.seleccion) mapa?.seleccionar(estado.seleccion);
   const numeros = Object.values(valores).filter(v => v != null);
   // Igual que el mapa: del percentil 2 al 98 cuando hay muchos territorios.
   const orden = [...numeros].sort((a, b) => a - b), corte = orden.length >= 30 ? Math.floor(orden.length * 0.02) : 0;
   const minimo = rango?.minimo ?? orden[corte], maximo = rango?.maximo ?? orden[orden.length - 1 - corte];
   pintarLeyenda(ind, valores, minimo, maximo, corto);
+  planos?.describir(`Mapa de Bolivia: ${ind.nombre}. ${resumenReparto(Object.entries(valores).filter(([, v]) => v != null), ind, corto, estado.nivel === "municipio" ? "municipios" : "departamentos")}`);
+  pintarFrase(ind);
+  guardarEnlace();
   const titulo = ind.polaridad ? "Situación más difícil" : "Valores más altos";
   $("#rank-t").textContent = `${titulo}${estado.nivel === "municipio" ? " (municipios con 2.000 jóvenes o más)" : ""}`;
   $("#rank").replaceChildren(...peores(ind, estado.nivel).map(([codigo, v]) => {
@@ -270,36 +302,65 @@ function mostrarFicha(codigo) {
   ficha.hidden = false;
 }
 
-function elegir(codigo) {
+function elegir(codigo, opciones = {}) {
   estado.seleccion = codigo;
-  mapa?.seleccionar(codigo);
+  mapa?.seleccionar(codigo, opciones);
+  guardarEnlace();
+  pintarFrase(porSlug.get(estado.slug));
   if (ultimaLeyenda) pintarLeyenda(...ultimaLeyenda);
   mostrarFicha(codigo);
-  $("#ficha").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-try {
-  // Misma versión que portada.js, para que el navegador no use un mapa guardado de antes.
-  const { crearMapa3D } = await import(`./componentes/mapa3d.js${new URL(import.meta.url).search}`);
-  mapa = crearMapa3D($("#lienzo"), {
-    topoMunicipios: topoMun,
-    topoDepartamentos: topoDep,
-    alSeleccionar: codigo => elegir(codigo),
-    alPasar: (codigo, evento) => {
-      if (!codigo) { tip.hidden = true; return; }
-      const ind = porSlug.get(estado.slug);
-      const v = valoresActuales(ind, estado.nivel)[codigo];
-      const rect = $("#lienzo").getBoundingClientRect();
-      tip.textContent = `${nombreTerritorio(codigo, estado.nivel)}: ${v == null ? "sin dato" : pct(v, ind)}`;
-      tip.style.left = `${Math.min(evento.clientX - rect.left + 12, rect.width - 180)}px`;
-      tip.style.top = `${evento.clientY - rect.top + 12}px`;
-      tip.hidden = false;
-    },
-  });
-} catch (error) {
-  console.error(error);
+const alPasar = (codigo, evento) => {
+  if (!codigo) { tip.hidden = true; return; }
+  const ind = porSlug.get(estado.slug);
+  const v = valoresActuales(ind, estado.nivel)[codigo];
+  const rect = $("#lienzo").getBoundingClientRect();
+  tip.textContent = `${nombreTerritorio(codigo, estado.nivel)}: ${v == null ? "sin dato suficiente" : pct(v, ind)}`;
+  tip.hidden = false;
+  tip.style.left = `${Math.max(4, Math.min(evento.clientX - rect.left + 12, rect.width - tip.offsetWidth - 4))}px`;
+  tip.style.top = `${Math.min(evento.clientY - rect.top + 14, rect.height - 34)}px`;
+};
+const opcionesMapa = { topoMunicipios: topoMun, topoDepartamentos: topoDep, nombres: DEP, alSeleccionar: codigo => elegir(codigo), alPasar };
+const planos = crearMapa2D($("#plano"), opcionesMapa);
+mapa = planos;
+
+// El mapa 3D se descarga solo cuando alguien lo pide.
+let tresD = null;
+async function usarVista(vista) {
+  const en3d = vista === "3d";
+  if (en3d && !tresD) {
+    $("#sin-3d").hidden = false;
+    $("#sin-3d").textContent = "Cargando el mapa en 3D…";
+    $("#tresd").hidden = false;
+    try {
+      const { crearMapa3D } = await import(`./componentes/mapa3d.js${new URL(import.meta.url).search}`);
+      tresD = crearMapa3D($("#tresd"), opcionesMapa);
+      if (!tresD) throw new Error("sin WebGL");
+      tresD.girar(false);
+      $("#sin-3d").hidden = true;
+    } catch (error) {
+      console.error(error);
+      $("#tresd").hidden = true;
+      $("#sin-3d").textContent = "Este equipo no pudo abrir el mapa en 3D. Sigue con el mapa plano: muestra los mismos datos.";
+      setTimeout(() => { $("#sin-3d").hidden = true; }, 6000);
+      return usarVista("plano");
+    }
+  }
+  estado.vista = vista;
+  mapa = en3d ? tresD : planos;
+  $("#tresd").hidden = !en3d;
+  $("#plano").hidden = en3d;
+  $("#v-plano").setAttribute("aria-pressed", String(!en3d));
+  $("#v-3d").setAttribute("aria-pressed", String(en3d));
+  $("#b-giro").hidden = !en3d;
+  $("#lienzo").classList.toggle("en-3d", en3d);
+  $("#nota-3d").hidden = !en3d;
+  tip.hidden = true;
+  actualizarMapa();
 }
-if (!mapa) $("#sin-3d").hidden = false;
+$("#v-plano").addEventListener("click", () => usarVista("plano"));
+$("#v-3d").addEventListener("click", () => usarVista("3d"));
 
 sel.value = estado.slug;
 sel.addEventListener("change", () => { estado.slug = sel.value; actualizarMapa(); });
@@ -336,9 +397,9 @@ bGiro.addEventListener("click", () => {
   bGiro.setAttribute("aria-pressed", String(activo));
   mapa?.girar(activo);
 });
-$("#b-arriba").addEventListener("click", () => { mapa?.desdeArriba(); bGiro.setAttribute("aria-pressed", "false"); });
-$("#b-mas").addEventListener("click", () => mapa?.zoom(0.8));
-$("#b-menos").addEventListener("click", () => mapa?.zoom(1.25));
+$("#b-todo").addEventListener("click", () => mapa?.vistaInicial());
+$("#b-mas").addEventListener("click", () => mapa?.zoom(0.65));
+$("#b-menos").addEventListener("click", () => mapa?.zoom(1.55));
 
 const lista = $("#lista-mun");
 Object.entries(MUN).sort((a, b) => a[1][0].localeCompare(b[1][0], "es"))
@@ -353,27 +414,29 @@ $("#busca").addEventListener("change", evento => {
     sel.value = estado.slug;
   }
   estado.nivel = "municipio";
+  estado.seleccion = null;
   actualizarMapa();
-  elegir(encontrado[0]);
+  elegir(encontrado[0], { acercar: true });
 });
 
-actualizarMapa();
+await usarVista(estado.vista);
+if (estado.seleccion) mapa?.seleccionar(estado.seleccion, { acercar: true });
 
 // ---------- Indicadores en breve ----------
-function sparkline(serie, polaridad) {
-  if (!serie || serie.length < 2) return "";
+// Tendencia: línea gris, último año destacado, y los dos extremos con su año y valor.
+function sparkline(ind) {
+  const serie = (ind.serie ?? []).filter(p => p.v != null);
+  if (serie.length < 2) return "";
   const xs = serie.map(p => p.anio), vs = serie.map(p => p.v);
-  const minX = Math.min(...xs), maxX = Math.max(...xs);
-  const minV = Math.min(...vs), maxV = Math.max(...vs);
-  const x = a => 4 + (a - minX) / Math.max(1, maxX - minX) * 232;
-  const y = v => 28 - (maxV > minV ? (v - minV) / (maxV - minV) : 0.5) * 22;
-  const puntos = serie.map(p => `${x(p.anio)},${y(p.v)}`).join(" ");
-  return `<svg class="sparkline" viewBox="0 0 240 34" aria-hidden="true">
-    <polyline points="${puntos}" fill="none" stroke="var(--accent)" stroke-width="2"></polyline>
-    ${serie.map(p => `<circle cx="${x(p.anio)}" cy="${y(p.v)}" r="2.5" fill="var(--accent)"></circle>`).join("")}
-    <text x="2" y="33" font-size="9" fill="var(--muted)">${minX}</text>
-    <text x="238" y="33" font-size="9" fill="var(--muted)" text-anchor="end">${maxX}</text>
-  </svg>`;
+  const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
+  const alto = Math.max(Math.max(...vs) - Math.min(...vs), Math.abs(ind.bolivia) * 0.2, 1e-9);
+  const v0 = (Math.max(...vs) + Math.min(...vs)) / 2 - alto / 2;
+  const x = a => 5 + (a - x0) / Math.max(1, x1 - x0) * 230, y = v => 24 - (v - v0) / alto * 18;
+  const [a, b] = [serie[0], serie.at(-1)];
+  const color = { sube: "var(--texto-mal)", baja: "var(--texto-bien)" }[claseCambio(ind)] ?? "var(--ink)";
+  return `<div class="tendencia"><span>${a.anio}<b>${pct(a.v, ind)}</b></span>
+    <svg viewBox="0 0 240 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${serie.map(p => `${x(p.anio).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline></svg>
+    <span style="color:${color}">${b.anio}<b>${pct(b.v, ind)}</b></span></div>`;
 }
 
 function textoBrecha(ind) {
@@ -388,6 +451,23 @@ function textoBrecha(ind) {
   return partes.join("");
 }
 
+// Los nueve departamentos como puntos, con el más desfavorable rotulado.
+function tiraTarjeta(ind, peor, etiquetaPeor) {
+  const valores = Object.entries(ind.dep ?? {}).filter(([, d]) => d.ok && d.v != null);
+  if (ind.nacional || valores.length < 3 || !peor) return "";
+  const vs = [...valores.map(([, d]) => d.v), ind.bolivia], a = Math.min(...vs), b = Math.max(...vs);
+  const x = v => (b > a ? (v - a) / (b - a) : 0.5);
+  const [menor, mayor] = [...valores].sort((p, q) => p[1].v - q[1].v).filter((_, i, l) => i === 0 || i === l.length - 1);
+  const punta = ([c, d]) => `<span>${c === peor[0] ? `<i style="background:${color}"></i>` : ""}${esc(DEP[c])} <b>${pct(d.v, ind)}</b></span>`;
+  const color = ind.polaridad ? "var(--texto-mal)" : "var(--texto-info)";
+  return `<div class="tira-caja">${tira({
+    referencia: x(ind.bolivia),
+    etiqueta: `Por departamento, de ${pct(a, ind)} a ${pct(b, ind)}. ${etiquetaPeor}: ${DEP[peor[0]]}, ${pct(peor[1], ind)}. Bolivia: ${pct(ind.bolivia, ind)}.`,
+    puntos: valores.map(([c, d]) => ({ nombre: DEP[c], x: x(d.v), texto: pct(d.v, ind), resaltado: c === peor[0], color })),
+  })}</div>
+  <p class="tira-pie">${punta(menor)}${punta(mayor)}</p>`;
+}
+
 function tarjeta(ind) {
   const art = document.createElement("article");
   art.className = "tarjeta";
@@ -396,12 +476,12 @@ function tarjeta(ind) {
   art.innerHTML = `
     <div class="fila"><span class="num">${pct(ind.bolivia, ind)}</span><span class="nombre">${esc(ind.nombre)}</span></div>
     <p class="frase">${esc(frase(ind, ind.bolivia))}</p>
+    ${tiraTarjeta(ind, peor, etiquetaPeor)}
     <ul>
-      ${peor ? `<li><b>${etiquetaPeor}:</b> ${esc(DEP[peor[0]])} (${pct(peor[1], ind)})</li>` : ""}
       ${textoBrecha(ind)}
       ${ind.cambio ? `<li class="${claseCambio(ind)}"><b>Tendencia:</b> ${esc(textoCambio(ind))}</li>` : ""}
     </ul>
-    ${sparkline(ind.serie, ind.polaridad)}
+    ${sparkline(ind)}
     <div class="acciones">
       ${ind.nacional ? `<a href="catalogo.html#${ind.slug}">Ver la serie completa</a>` : `<button type="button" data-mapa="${ind.slug}">Ver en el mapa</button>`}
       ${ind.nacional ? "" : `<a href="catalogo.html#${ind.slug}">Ficha técnica</a>`}
@@ -428,7 +508,8 @@ function mostrarTema(tema) {
     ? DESTACADOS.map(s => porSlug.get(s)).filter(Boolean)
     : datos.indicadores.filter(i => i.temas.includes(tema))
       .sort((a, b) => (b.polaridad !== 0) - (a.polaridad !== 0));
-  $("#tarjetas").replaceChildren(...lista.map(tarjeta));
+  const globo = $("#tarjetas > .tira-globo");
+  $("#tarjetas").replaceChildren(...lista.map(tarjeta), ...(globo ? [globo] : []));
 }
 $("#temas").replaceChildren(...botonesTema.map(([id, nombre]) => {
   const b = document.createElement("button");
@@ -438,6 +519,7 @@ $("#temas").replaceChildren(...botonesTema.map(([id, nombre]) => {
   b.addEventListener("click", () => mostrarTema(id));
   return b;
 }));
+globoTiras($("#tarjetas"));
 mostrarTema("destacados");
 
 // Al cambiar entre modo claro y oscuro, el mapa y la leyenda usan la escala del modo.

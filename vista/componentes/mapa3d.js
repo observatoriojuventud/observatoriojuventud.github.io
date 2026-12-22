@@ -4,40 +4,8 @@
 // importmap de la página.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { colorEscala } from "./escala_mapa.js?v=20261218d";
-
-// ---------- TopoJSON mínimo ----------
-function decodificarArcos(topo) {
-  const [sx, sy] = topo.transform?.scale ?? [1, 1];
-  const [tx, ty] = topo.transform?.translate ?? [0, 0];
-  return topo.arcs.map(arco => {
-    let x = 0, y = 0;
-    return arco.map(([dx, dy]) => {
-      x += dx; y += dy;
-      return topo.transform ? [x * sx + tx, y * sy + ty] : [dx, dy];
-    });
-  });
-}
-
-function anillo(arcos, indices) {
-  const puntos = [];
-  indices.forEach(i => {
-    const arco = i < 0 ? arcos[~i].slice().reverse() : arcos[i];
-    arco.forEach((p, k) => { if (k > 0 || !puntos.length) puntos.push(p); });
-  });
-  return puntos;
-}
-
-function poligonos(topo, objeto, propiedad) {
-  const arcos = decodificarArcos(topo);
-  return topo.objects[objeto].geometries.map(g => {
-    const partes = g.type === "Polygon" ? [g.arcs] : g.type === "MultiPolygon" ? g.arcs : [];
-    return {
-      codigo: String(Number(g.properties[propiedad])),
-      partes: partes.map(p => p.map(idx => anillo(arcos, idx))),
-    };
-  });
-}
+import { colorEscala } from "./escala_mapa.js?v=20261222a";
+import { poligonos } from "./topo.js?v=20261222a";
 
 // ---------- Colores ----------
 // La escala vive en escala_mapa.js y la comparte la leyenda (portada.js).
@@ -114,8 +82,8 @@ export function crearMapa3D(contenedor, { topoMunicipios, topoDepartamentos, alS
   }
 
   const capas = {
-    municipio: construirCapa(poligonos(topoMunicipios, Object.keys(topoMunicipios.objects)[0], "codigo")),
-    departamento: construirCapa(poligonos(topoDepartamentos, Object.keys(topoDepartamentos.objects)[0], "departamento")),
+    municipio: construirCapa(poligonos(topoMunicipios, "codigo")),
+    departamento: construirCapa(poligonos(topoDepartamentos, "departamento")),
   };
   let nivel = "departamento";
   capas.municipio.grupo.visible = false;
