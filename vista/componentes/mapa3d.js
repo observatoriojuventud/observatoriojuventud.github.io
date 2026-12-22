@@ -4,8 +4,8 @@
 // importmap de la página.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { colorEscala } from "./escala_mapa.js?v=20261222b";
-import { poligonos } from "./topo.js?v=20261222b";
+import { colorEscala } from "./escala_mapa.js?v=20261222c";
+import { poligonos } from "./topo.js?v=20261222c";
 
 // ---------- Colores ----------
 // La escala vive en escala_mapa.js y la comparte la leyenda (portada.js).

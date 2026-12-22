@@ -34,6 +34,7 @@ Ninguna cifra de los 160 indicadores anteriores cambia. Se agregan 19 indicadore
 - **Enlaces que recuerdan lo elegido:** `datos.html?ind=i078&nivel=departamento&t=4` y `panorama.html?depto=4&tema=…&vista=tabla`.
 - **Celular:** menú con las ocho secciones; Evidencia, Datos abiertos e Índice muestran lo principal y el resto se abre con un botón. Al imprimir, los apartados plegados se abren solos.
 - **Color con significado:** se quitaron las franjas de color, los degradados y los halos decorativos.
+- **Letra más formal:** Source Serif 4 en títulos y cifras, Source Sans 3 en el texto. Se define una sola vez en `vista/tema.css` y los archivos están en `vista/assets/letras`, con su licencia libre; el sitio ya no pide letras a Google.
 
 ### Sitio: accesibilidad, diseño y textos (sin cambios en las cifras)
 

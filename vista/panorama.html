@@ -4,9 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- fuentes -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+  <link rel="preload" href="assets/letras/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/letras/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <!-- /fuentes -->
   <!-- compartir -->
   <meta name="description" content="Cada departamento frente a Bolivia en los principales indicadores de juventud, para priorizar decisiones.">
@@ -28,7 +27,7 @@
   <meta name="twitter:image" content="https://observatoriojuventud.github.io/assets/compartir.png">
   <!-- /compartir -->
   <title>Por departamento · Observatorio Plurinacional de la Juventud</title>
-  <link rel="stylesheet" href="style.css?v=20261222b">
+  <link rel="stylesheet" href="style.css?v=20261222c">
   <style>
     body { height: auto; overflow: auto; }
     .pagina { position: relative; z-index: 1; width: calc(100% - 20px); max-width: 1100px; padding: 18px 0 40px; }
@@ -38,7 +37,7 @@
     .intro { color: var(--muted); max-width: 760px; margin: 8px 0 14px; }
     .controles { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
     .controles label { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 12px; }
-    .controles select { padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--background); color: var(--ink); font: 12px Inter, sans-serif; }
+    .controles select { padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--background); color: var(--ink); font: 12px var(--letra-texto); }
     .caja { border: 1px solid var(--line); border-radius: 8px; background: var(--background); overflow: auto; }
     table.panorama { white-space: normal; }
     table.panorama th { position: sticky; top: 0; background: var(--background); text-align: left; font-weight: 500; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 12px; }
@@ -50,14 +49,14 @@
     .frente { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 12px 36px; align-items: center; margin: 6px 0 22px; }
     .frente .mapa-elige { height: 270px; }
     .frente .mapa-elige .mapa2d { touch-action: auto; }
-    .frente h1 { margin: 0 0 8px; font: 700 clamp(27px, 3.6vw, 40px)/1.1 Poppins, sans-serif; letter-spacing: -.02em; }
+    .frente h1 { margin: 0 0 8px; font: var(--letra-peso) clamp(27px, 3.6vw, 40px)/1.1 var(--letra-titulos); letter-spacing:var(--letra-espacio); }
     .frente .veredicto { margin: 0 0 16px; font-size: 18px; line-height: 1.45; max-width: 52ch; }
     .frente .controles { margin: 0; gap: 12px; align-items: flex-end; }
     .frente .controles label { display: grid; gap: 4px; font-size: 13px; }
     .frente .controles select { min-height: 40px; padding: 6px 10px; border-radius: 8px; font-size: 15px; }
     .barra-vista { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 8px; }
     .doble { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--background); }
-    .doble button { min-height: 36px; padding: 6px 16px; border: 0; background: none; color: var(--ink); font: 500 14px Inter, sans-serif; cursor: pointer; }
+    .doble button { min-height: 36px; padding: 6px 16px; border: 0; background: none; color: var(--ink); font: 500 14px var(--letra-texto); cursor: pointer; }
     .doble button[aria-pressed="true"] { background: var(--ink); color: var(--background); }
     .clave-graf { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; font-size: 13px; color: var(--muted); }
     .clave-graf span { display: inline-flex; align-items: center; gap: 6px; }
@@ -93,14 +92,14 @@
     .nav-sec { font-size: 12px; color: var(--muted); }
     .nav-sec a { color: var(--accent); text-decoration: none; }
   </style>
-  <link rel="stylesheet" href="tema.css?v=20261222b">
-  <script src="tema.js?v=20261222b"></script>
+  <link rel="stylesheet" href="tema.css?v=20261222c">
+  <script src="tema.js?v=20261222c"></script>
 </head>
 <body>
 <!-- cabecera -->
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 <header class="obs-barra"><div class="obs-wrap"><a class="obs-marca" href="index.html"><img src="assets/logo-oscuro.svg" alt="Dirección Plurinacional de la Juventud"><span>Observatorio Plurinacional de la Juventud</span></a><button type="button" class="obs-menu" aria-expanded="false" aria-controls="obs-tabs"><span>Por departamento</span> Menú</button><nav class="obs-tabs" id="obs-tabs" aria-label="Secciones del observatorio"><a href="index.html">Inicio</a><a href="datos.html">Datos y mapa</a><a href="panorama.html" aria-current="page">Por departamento</a><a href="indice.html">Índice y prioridades</a><a href="evidencia.html">Evidencia</a><a href="catalogo.html">Indicadores</a><a href="descargas.html">Datos abiertos</a><a href="acerca.html">Metodología</a></nav><div class="selector-tema obs-tema" role="group" aria-label="Apariencia de la página"><button type="button" data-tema="claro" aria-pressed="false" title="Modo claro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Claro</span></button><button type="button" data-tema="nocturno" aria-pressed="true" title="Modo oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Oscuro</span></button></div></div><div class="obs-tri"></div></header>
-<aside class="obs-actualizado" id="obs-actualizado" aria-label="Versión de los datos"></aside><script src="actualizacion.js?v=20261222b" defer></script>
+<aside class="obs-actualizado" id="obs-actualizado" aria-label="Versión de los datos"></aside><script src="actualizacion.js?v=20261222c" defer></script>
 <!-- /cabecera -->
   <main class="pagina" id="contenido">
     <section class="frente">
@@ -155,8 +154,8 @@
     </section>
   </main>
   <script type="module">
-    import { crearMapa2D } from "./componentes/mapa2d.js?v=20261222b";
-    import { tira, globoTiras } from "./componentes/tira.js?v=20261222b";
+    import { crearMapa2D } from "./componentes/mapa2d.js?v=20261222c";
+    import { tira, globoTiras } from "./componentes/tira.js?v=20261222c";
     const DEPARTAMENTOS = {
       1: "Chuquisaca", 2: "La Paz", 3: "Cochabamba", 4: "Oruro", 5: "Potosí",
       6: "Tarija", 7: "Santa Cruz", 8: "Beni", 9: "Pando",

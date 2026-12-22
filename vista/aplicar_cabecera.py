@@ -68,14 +68,13 @@ def compartir(archivo: str, titulo: str) -> str:
     )
 
 # Versión para renovar la caché del navegador de los archivos comunes.
-VERSION = "20261222b"
-# Fuentes: se piden con <link> en el <head> (en paralelo) y no con @import
-# dentro del CSS, que obliga a descargarlas una después de otra.
+VERSION = "20261222c"
+# Letra: los archivos están en assets/letras y se declaran en tema.css. Aquí se
+# piden por adelantado para que el texto no cambie de forma al cargar.
 FUENTES = (
     "<!-- fuentes -->\n"
-    '  <link rel="preconnect" href="https://fonts.googleapis.com">\n'
-    '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-    '  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">\n'
+    '  <link rel="preload" href="assets/letras/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>\n'
+    '  <link rel="preload" href="assets/letras/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>\n'
     "  <!-- /fuentes -->"
 )
 

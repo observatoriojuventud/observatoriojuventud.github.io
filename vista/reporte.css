@@ -1,7 +1,7 @@
 /* Reporte de situación por territorio: pantalla e impresión. */
 .elegir { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
 .elegir label { min-width: 7em; font-weight: 600; }
-.elegir select, .elegir input { min-width: 260px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--background); color: var(--ink); font: 14px Inter, sans-serif; }
+.elegir select, .elegir input { min-width: 260px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--background); color: var(--ink); font: 14px var(--letra-texto); }
 .barra-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
 .rep-cab { display: flex; gap: 18px; align-items: center; margin-top: 18px; padding-bottom: 14px; border-bottom: 4px solid; border-image: linear-gradient(90deg, var(--red) 0 33.3%, var(--yel) 33.3% 66.6%, var(--grn) 66.6%) 1; }
 .rep-cab img { height: 64px; }
@@ -11,7 +11,7 @@
 .rep-bloque h2 { margin: 0 0 10px; font-size: 19px; }
 .claves { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
 .claves > div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--background); }
-.claves b { display: block; font: 800 26px/1.1 Poppins, sans-serif; }
+.claves b { display: block; font: var(--letra-peso) 26px/1.1 var(--letra-titulos); }
 .claves span { color: var(--muted); font-size: 12.5px; }
 .lista-res { margin: 0; padding-left: 0; list-style: none; }
 .lista-res li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }

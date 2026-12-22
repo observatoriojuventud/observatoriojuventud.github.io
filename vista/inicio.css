@@ -2,13 +2,13 @@
 /* Inicio y Evidencia.
    Idea: los datos van primero. La portada es un mapa que responde a cuatro cifras,
    con un buscador de municipio; el color solo aparece cuando significa algo.
-   Poppins para títulos, Inter para texto. */
+   La letra se define en tema.css. */
 /* Los colores y tokens vienen de tema.css (modo nocturno y claro). */
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:70px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--letra-texto);overflow-x:clip}
 a{color:var(--grn2)}
-h1,h2,h3{font-family:Poppins,"Century Gothic",sans-serif;letter-spacing:-.02em}
+h1,h2,h3{font-family:var(--letra-titulos);letter-spacing:var(--letra-espacio)}
 .band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
 .alt{background:var(--bg2)}
 .wrap{max-width:1240px;margin:0 auto}
@@ -26,10 +26,10 @@ h1,h2,h3{font-family:Poppins,"Century Gothic",sans-serif;letter-spacing:-.02em}
 .stage{position:relative;width:min(560px,86vw);aspect-ratio:450/268;margin:0 auto}
 .stage img{position:absolute;inset:0;width:100%;height:100%}
 .hero .txt{position:relative;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px 48px;align-items:end;margin-top:clamp(28px,5vw,56px)}
-.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.05;margin:0;font-weight:var(--letra-peso);text-wrap:balance}
 .hero p{color:var(--soft);font-size:17px;margin:14px 0 0;max-width:56ch}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.stat b{display:block;font:800 clamp(30px,3.6vw,44px)/1 Poppins,sans-serif}
+.stat b{display:block;font: var(--letra-peso) clamp(30px,3.6vw,44px)/1 var(--letra-titulos)}
 .stat span{font-size:14px;color:var(--soft)}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 /* .btn: ver componentes comunes en tema.css */
@@ -50,13 +50,13 @@ h1,h2,h3{font-family:Poppins,"Century Gothic",sans-serif;letter-spacing:-.02em}
 @media(prefers-reduced-motion:reduce){.anim .p{animation:none;opacity:1}}
 /* encabezados de sección */
 .head{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:end;margin-bottom:26px}
-h2{font-size:clamp(28px,3.6vw,42px);line-height:1.08;margin:0;font-weight:700;max-width:20em;text-wrap:balance}
+h2{font-size:clamp(28px,3.6vw,42px);line-height:1.08;margin:0;font-weight:var(--letra-peso);max-width:20em;text-wrap:balance}
 .lede{color:var(--soft);margin:10px 0 0;max-width:62ch}
 .tag{font-size:13px;color:var(--soft)}
 /* carrusel de hallazgos */
 .car{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,1fr);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
 .car>article{scroll-snap-align:start;background:var(--panel);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--line)}
-.car b{font:800 clamp(40px,5vw,56px)/1 Poppins,sans-serif;color:var(--c,var(--ink))}
+.car b{font: var(--letra-peso) clamp(40px,5vw,56px)/1 var(--letra-titulos);color:var(--c,var(--ink))}
 .car p{margin:0;font-size:17px;font-weight:500}
 .car small{color:var(--soft);font-size:14px;margin-top:auto}
 .arrows{display:flex;gap:8px}
@@ -81,7 +81,7 @@ h2{font-size:clamp(28px,3.6vw,42px);line-height:1.08;margin:0;font-weight:700;ma
 .gap .ind{background:var(--panel);font-size:15px;font-weight:700;text-align:center}
 .gap .ind small{display:block;font-size:12px;font-weight:600;color:var(--texto-acento)}
 .gap .ind.z>span{color:var(--texto-mal)}
-.cell{border:0;cursor:pointer;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px Inter,sans-serif;background:#1b7a36;transition:transform .15s}
+.cell{border:0;cursor:pointer;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px var(--letra-texto);background:#1b7a36;transition:transform .15s}
 .cell:hover,.cell:focus-visible{transform:scale(1.12);outline:2px solid var(--ink);outline-offset:2px}
 .cell.empty{width:12px;height:12px;background:none;border:2px dashed var(--red);cursor:default}
 .legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;font-size:14px;color:var(--soft)}
@@ -111,13 +111,13 @@ h2{font-size:clamp(28px,3.6vw,42px);line-height:1.08;margin:0;font-weight:700;ma
 .warn{background:color-mix(in srgb,var(--yel) 14%,transparent);border-radius:6px;padding:6px 10px;margin-top:8px;font-size:14px}
 .vals{display:grid;gap:12px;align-content:start}
 .val{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:start;align-content:start}
-.val b{grid-row:span 2;font:800 clamp(26px,3vw,34px)/1 Poppins,sans-serif;white-space:nowrap;color:var(--yel)}
+.val b{grid-row:span 2;font: var(--letra-peso) clamp(26px,3vw,34px)/1 var(--letra-titulos);white-space:nowrap;color:var(--yel)}
 .val span{font-size:14px;color:var(--soft)}
 .val a{font-size:14px;display:inline-block;padding:3px 0}
 /* estudios */
 .filters{display:grid;grid-template-columns:2fr repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .filters label{font-size:13px;color:var(--soft);font-weight:600;display:block;margin-bottom:4px}
-input,select,textarea{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+input,select,textarea{width:100%;font:16px var(--letra-texto);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 16px;font-size:15px;color:var(--soft)}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -141,7 +141,7 @@ a.chip:hover{border-color:var(--grn2)}
 /* proceso */
 .flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .step{padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-.step b{display:block;font:600 17px Poppins,sans-serif;margin-bottom:6px}
+.step b{display:block;font:600 17px var(--letra-titulos);margin-bottom:6px}
 .step p{margin:0;font-size:15px;color:var(--soft)}
 /* enviar estudio */
 .send{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px 56px;align-items:start}
@@ -159,15 +159,15 @@ footer img{height:54px;width:auto}
 @media(max-width:600px){.flow,form{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.gap .t{font-size:13px}}
 
 /* Inicio del observatorio */
-.eyebrow{margin:0 0 8px;color:var(--soft);font:500 14px Inter,sans-serif}
+.eyebrow{margin:0 0 8px;color:var(--soft);font:500 14px var(--letra-texto)}
 .tri{height:4px;background:linear-gradient(90deg,var(--red) 0 33.3%,var(--yel) 33.3% 66.6%,var(--grn) 66.6%)}
 /* Portada: a la izquierda, buscador y cuatro cifras; a la derecha, el mapa que responde */
 .inicio{padding-top:clamp(20px,3vw,40px);padding-bottom:clamp(32px,4vw,56px)}
 .inicio .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px clamp(28px,5vw,72px);align-items:start}
-.inicio h1{margin:0;font-size:clamp(30px,3.7vw,46px);line-height:1.06;font-weight:800;text-wrap:balance}
+.inicio h1{margin:0;font-size:clamp(30px,3.7vw,46px);line-height:1.06;font-weight:var(--letra-peso);text-wrap:balance}
 .inicio .lede{font-size:17px;margin-top:12px;max-width:46ch}
 .buscador{display:block;margin-top:22px}
-.buscador label,.elige-t{display:block;margin:0 0 6px;font:500 14px Inter,sans-serif;color:var(--soft)}
+.buscador label,.elige-t{display:block;margin:0 0 6px;font:500 14px var(--letra-texto);color:var(--soft)}
 .buscador>div{display:flex;gap:8px;max-width:520px}
 .buscador input{flex:1;min-width:0;background:var(--panel)}
 .buscador .btn{flex:0 0 auto;min-height:44px}
@@ -180,7 +180,7 @@ footer img{height:54px;width:auto}
 .elige button:hover{background:var(--hover)}
 .elige button:active{background:color-mix(in srgb,var(--yel) 22%,transparent)}
 .elige button[aria-pressed="true"]{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--ink);border-radius:8px}
-.elige b{font:700 27px/1 Poppins,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.elige b{font: var(--letra-peso) 27px/1 var(--letra-titulos);letter-spacing:var(--letra-espacio);font-variant-numeric:tabular-nums}
 .elige span{font-size:15px;font-weight:500;line-height:1.35}
 .elige small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
 .inicio-mapa{display:grid;gap:4px;justify-items:start}
@@ -216,7 +216,7 @@ footer img{height:54px;width:auto}
 
 /* ¿Qué mejora y qué empeora? */
 .cambios-filtros{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
-.cambios-filtros .filtro{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer;min-height:40px}
+.cambios-filtros .filtro{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:500 14px var(--letra-texto);cursor:pointer;min-height:40px}
 .cambios-filtros .filtro span{font-size:12px;color:var(--soft)}
 .cambios-filtros .filtro:hover{border-color:var(--soft)}
 .cambios-filtros .filtro[aria-pressed="true"]{background:var(--ink);color:var(--body-background);border-color:var(--ink)}
@@ -228,7 +228,7 @@ footer img{height:54px;width:auto}
 .cambios-tabla-caja{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .cambios-tabla{width:100%;border-collapse:collapse;font-size:15px}
 .cambios-tabla th{padding:0;border-bottom:1px solid var(--line);text-align:left;font-weight:500}
-.cambios-tabla th button{width:100%;padding:11px 14px;border:0;background:none;color:var(--soft);font:500 13px Inter,sans-serif;text-align:inherit;cursor:pointer}
+.cambios-tabla th button{width:100%;padding:11px 14px;border:0;background:none;color:var(--soft);font:500 13px var(--letra-texto);text-align:inherit;cursor:pointer}
 .cambios-tabla th.num button{text-align:right}
 .cambios-tabla th button:hover{color:var(--ink)}
 .cambios-tabla th button.orden{color:var(--ink)}

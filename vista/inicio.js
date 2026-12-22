@@ -1,5 +1,5 @@
-import { colorEscala } from "./componentes/escala_mapa.js?v=20261222b";
-import { crearMapa2D } from "./componentes/mapa2d.js?v=20261222b";
+import { colorEscala } from "./componentes/escala_mapa.js?v=20261222c";
+import { crearMapa2D } from "./componentes/mapa2d.js?v=20261222c";
 
 // Los cuatro datos de la portada. El primero es el que abre el mapa.
 const CLAVES = [
