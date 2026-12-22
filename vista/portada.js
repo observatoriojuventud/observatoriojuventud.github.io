@@ -1,6 +1,6 @@
-import { colorEscala } from "./componentes/escala_mapa.js?v=20261222a";
-import { crearMapa2D } from "./componentes/mapa2d.js?v=20261222a";
-import { tira, globoTiras } from "./componentes/tira.js?v=20261222a";
+import { colorEscala } from "./componentes/escala_mapa.js?v=20261222b";
+import { crearMapa2D } from "./componentes/mapa2d.js?v=20261222b";
+import { tira, globoTiras } from "./componentes/tira.js?v=20261222b";
 const DESTACADOS = [
   "i078_pobreza_ingreso",
   "i038_no_estudian_ni_trabajan",

@@ -68,7 +68,7 @@ def compartir(archivo: str, titulo: str) -> str:
     )
 
 # Versión para renovar la caché del navegador de los archivos comunes.
-VERSION = "20261222a"
+VERSION = "20261222b"
 # Fuentes: se piden con <link> en el <head> (en paralelo) y no con @import
 # dentro del CSS, que obliga a descargarlas una después de otra.
 FUENTES = (

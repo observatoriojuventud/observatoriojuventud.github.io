@@ -274,7 +274,7 @@ td, .num, .tarjeta .num, .stat b, .clave b, .car b, .val b, .grande, .stats4 b {
 /* Mapa plano (componentes/mapa2d.js) */
 .mapa2d { display: block; width: 100%; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .mapa2d.acercado { touch-action: none; cursor: grab; }
-.mapa2d .terr path { stroke: var(--background); stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill 180ms ease-out; }
+.mapa2d .terr path { fill: color-mix(in srgb, var(--muted) 34%, var(--background)); stroke: var(--background); stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill 180ms ease-out; }
 .mapa2d.por-municipio .terr path { stroke-width: .5; }
 .mapa2d .terr path:hover { filter: brightness(1.12); }
 .mapa2d .limites { fill: none; stroke: none; pointer-events: none; vector-effect: non-scaling-stroke; }

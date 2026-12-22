@@ -2,8 +2,8 @@
 // defecto: pesa poco, no tapa territorios y se puede leer de un vistazo. El 3D
 // (mapa3d.js) se carga solo si la persona lo pide. Los dos tienen la misma
 // interfaz: pintar, seleccionar y zoom.
-import { colorEscala } from "./escala_mapa.js?v=20261222a";
-import { poligonos } from "./topo.js?v=20261222a";
+import { colorEscala } from "./escala_mapa.js?v=20261222b";
+import { poligonos } from "./topo.js?v=20261222b";
 
 const NS = "http://www.w3.org/2000/svg";
 const LAT0 = -16.7, COS = Math.cos(LAT0 * Math.PI / 180), K = 60;
